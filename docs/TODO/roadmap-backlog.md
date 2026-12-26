@@ -54,3 +54,27 @@ Guarantee that users can export their secrets even if the server is permanently 
   - Export local SQLCipher/IndexedDB replica into an encrypted KeePass 4 (`.kdbx`) container.
   - Optional unencrypted / OpenPGP-encrypted standard JSON backup file.
   - Zero network round-trips: export operation decrypts secrets locally using the user's master passphrase and private PGP key.
+
+---
+
+## 4. Upstream Passbolt Alignment
+
+Our API is based on upstream Passbolt API 5.12.0 with selected later backports, while the browser extension and styleguide are based on upstream 5.16.x. Recent upstream releases contain security and reliability improvements that should be selectively ported into Passly.
+
+### 4.1. API Security Fixes Backport (Passbolt API 5.13–5.19)
+- **Targets:** `passly_api`.
+- **Objective:** Audit and backport security fixes from upstream Passbolt API 5.13–5.19, including MFA remember-me policy bypass, disabled TOTP provider verification cookie issuance, concurrent refresh-token replay, secret encryption recipient validation, public key parsing hardening, blank `metadata_key_type` sharing bypass, HTTP method override bypass, and relevant dependency security upgrades (phpseclib, Symfony Serializer, CakePHP).
+- **Acceptance Criteria:**
+  - Each security fix from upstream 5.13–5.19 is evaluated against the current Passly API codebase and either backported or documented as not applicable.
+  - Regression tests cover the applied security fixes.
+  - Dependency audits report no unaddressed advisories covered by the upstream releases.
+  - Existing sync, offline-mode, and resource access tests pass without violating offline autonomy invariants.
+
+### 4.2. Browser Extension Autofill Engine Upgrade (Passbolt Browser Extension 5.17)
+- **Targets:** `passly_browser_extension`.
+- **Objective:** Port the improved form-detection and field-classification autofill engine from upstream Passbolt Browser Extension 5.17 while preserving Passly's offline-first vault access and in-form menu behavior.
+- **Acceptance Criteria:**
+  - Upstream 5.17 form extraction, field classification, and fill-planning services are integrated or adapted with no regression to Passly QuickAccess, in-form menu suggestions, or offline autofill.
+  - Autofill decisions remain fully client-side and local-first, with no mandatory server round-trips.
+  - Unit tests and browser E2E tests cover login forms, multi-field and modal forms, shadow-DOM inputs, and TOTP field classification.
+  - Verified across Chromium, Firefox, and Safari extension targets.
